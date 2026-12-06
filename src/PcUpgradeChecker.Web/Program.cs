@@ -1,7 +1,14 @@
+using Microsoft.EntityFrameworkCore;
+using PcUpgradeChecker.Web.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+// DB(SQLite)を使えるように登録する。接続文字列は appsettings.json の ConnectionStrings:Default。
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
 var app = builder.Build();
 
