@@ -13,12 +13,13 @@ PCアップグレード診断アプリ。今のPC構成を入力すると、パ�
 
 ## 技術構成
 
-- C# / ASP.NET Core Razor Pages
-- DB:SQLite(Entity Framework Core 経由)。テーブル設計は docs/設計.md「8.1」、登録するパーツは「8.2」を参照
+- C# / ASP.NET Core Razor Pages、.NET 10(LTS)。`global.json` で SDK 10.0.404 に固定
+- フォルダ構成:アプリ本体は `src/PcUpgradeChecker.Web/`、テストは `tests/`(docs/設計.md「8.1」)
+- DB:SQLite(Entity Framework Core 経由)。テーブル設計は docs/設計.md「8.2」、登録するパーツは「8.3」を参照
 - 役割の分担:Razor Pages は入力の受け取りと表示だけ。判定ロジックは普通の C# クラスに分けて単体テストする
 - 数値の設定(電源の余裕、その他の消費電力、ボトルネックのしきい値、正規化の基準製品)は `appsettings.json` に置く
-- 開発環境:Windows、VS Code(C# Dev Kit)、.NET SDK 11.0.100、Git / GitHub
-- 未決定事項(正規化の基準製品、ターゲットフレームワーク、公開先 など)は docs/設計.md の「まだ決めていないこと」を参照。
+- 開発環境:Windows、VS Code(C# Dev Kit)、.NET SDK 10.0.404(11.0.100 も入っているが global.json で 10 を使う)、Git / GitHub
+- 未決定事項(正規化の基準製品、公開先 など)は docs/設計.md の「まだ決めていないこと」を参照。
   Claude が勝手に決めず、選択肢と理由を示してユーザーに決めてもらう。
 
 ## 進め方
