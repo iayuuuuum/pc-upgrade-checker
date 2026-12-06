@@ -1,0 +1,26 @@
+{
+  "RecordedOn": "2026-12-06",
+  "Source": "手入力",
+  "Items": [
+    { "PriceYen": 19000, "Part": { "Name": "Ryzen 5 5600", "Maker": "AMD", "Socket": "AM4", "MaxPowerW": 88, "PerformanceScore": 50 } },
+    { "PriceYen": 30000, "Part": { "Name": "Ryzen 7 5700X", "Maker": "AMD", "Socket": "AM4", "MaxPowerW": 88, "PerformanceScore": 54 } },
+    { "PriceYen": 40000, "Part": { "Name": "Ryzen 7 5800XT", "Maker": "AMD", "Socket": "AM4", "MaxPowerW": 142, "PerformanceScore": 54 } },
+    { "PriceYen": 56000, "Part": { "Name": "Ryzen 9 5900XT", "Maker": "AMD", "Socket": "AM4", "MaxPowerW": 142, "PerformanceScore": 54 } },
+    { "PriceYen": null, "Part": { "Name": "Ryzen 7 5700X3D", "Maker": "AMD", "Socket": "AM4", "MaxPowerW": 142, "PerformanceScore": 65 } },
+    { "PriceYen": null, "Part": { "Name": "Ryzen 7 5800X3D", "Maker": "AMD", "Socket": "AM4", "MaxPowerW": 142, "PerformanceScore": 68 } },
+    { "PriceYen": 27000, "Part": { "Name": "Ryzen 5 7600", "Maker": "AMD", "Socket": "AM5", "MaxPowerW": 88, "PerformanceScore": 65 } },
+    { "PriceYen": 35000, "Part": { "Name": "Ryzen 5 9600X", "Maker": "AMD", "Socket": "AM5", "MaxPowerW": 88, "PerformanceScore": 72.6 } },
+    { "PriceYen": 41000, "Part": { "Name": "Ryzen 7 9700X", "Maker": "AMD", "Socket": "AM5", "MaxPowerW": 88, "PerformanceScore": 74 } },
+    { "PriceYen": 53000, "Part": { "Name": "Ryzen 7 7800X3D", "Maker": "AMD", "Socket": "AM5", "MaxPowerW": 162, "PerformanceScore": 85.6 } },
+    { "PriceYen": 60000, "Part": { "Name": "Ryzen 7 9800X3D", "Maker": "AMD", "Socket": "AM5", "MaxPowerW": 162, "PerformanceScore": 97.0 } },
+    { "PriceYen": 110000, "Part": { "Name": "Ryzen 9 9950X3D", "Maker": "AMD", "Socket": "AM5", "MaxPowerW": 230, "PerformanceScore": 95.7 } },
+    { "PriceYen": 26000, "Part": { "Name": "Core i5-12400F", "Maker": "Intel", "Socket": "LGA1700", "MaxPowerW": 117, "PerformanceScore": 55 } },
+    { "PriceYen": 37000, "Part": { "Name": "Core i5-13400F", "Maker": "Intel", "Socket": "LGA1700", "MaxPowerW": 148, "PerformanceScore": 56 } },
+    { "PriceYen": 25000, "Part": { "Name": "Core i5-14400F", "Maker": "Intel", "Socket": "LGA1700", "MaxPowerW": 148, "PerformanceScore": 58.0 } },
+    { "PriceYen": 68000, "Part": { "Name": "Core i7-14700K", "Maker": "Intel", "Socket": "LGA1700", "MaxPowerW": 253, "PerformanceScore": 76.4 } },
+    { "PriceYen": 35000, "Part": { "Name": "Core Ultra 5 245K", "Maker": "Intel", "Socket": "LGA1851", "MaxPowerW": 159, "PerformanceScore": 67.1 } },
+    { "PriceYen": 49000, "Part": { "Name": "Core Ultra 7 265K", "Maker": "Intel", "Socket": "LGA1851", "MaxPowerW": 250, "PerformanceScore": 70.3 } },
+    { "PriceYen": 38000, "Part": { "Name": "Core Ultra 5 250K Plus", "Maker": "Intel", "Socket": "LGA1851", "MaxPowerW": 159, "PerformanceScore": 73.3 } },
+    { "PriceYen": 54000, "Part": { "Name": "Core Ultra 7 270K Plus", "Maker": "Intel", "Socket": "LGA1851", "MaxPowerW": 250, "PerformanceScore": 77.5 } }
+  ]
+}

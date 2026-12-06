@@ -1,0 +1,12 @@
+{
+  "RecordedOn": "2026-12-06",
+  "Source": "手入力",
+  "Items": [
+    { "PriceYen": 15980, "Part": { "Name": "DDR4 16GB(8GB×2)", "MemoryType": "DDR4", "CapacityGb": 16 } },
+    { "PriceYen": 34800, "Part": { "Name": "DDR4 32GB(16GB×2)", "MemoryType": "DDR4", "CapacityGb": 32 } },
+    { "PriceYen": 100800, "Part": { "Name": "DDR4 64GB(32GB×2)", "MemoryType": "DDR4", "CapacityGb": 64 } },
+    { "PriceYen": 34980, "Part": { "Name": "DDR5 16GB(8GB×2)", "MemoryType": "DDR5", "CapacityGb": 16 } },
+    { "PriceYen": 71980, "Part": { "Name": "DDR5 32GB(16GB×2)", "MemoryType": "DDR5", "CapacityGb": 32 } },
+    { "PriceYen": 200119, "Part": { "Name": "DDR5 64GB(32GB×2)", "MemoryType": "DDR5", "CapacityGb": 64 } }
+  ]
+}

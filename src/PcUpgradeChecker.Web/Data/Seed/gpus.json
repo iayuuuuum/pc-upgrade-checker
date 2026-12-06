@@ -1,0 +1,19 @@
+{
+  "RecordedOn": "2026-12-06",
+  "Source": "手入力",
+  "Items": [
+    { "PriceYen": 84000, "Part": { "Name": "RTX 5060", "Maker": "NVIDIA", "PowerW": 145, "LengthMm": 329, "PerformanceScore": 43.4 } },
+    { "PriceYen": 145000, "Part": { "Name": "RTX 5060 Ti 16GB", "Maker": "NVIDIA", "PowerW": 180, "LengthMm": 299, "PerformanceScore": 51.6 } },
+    { "PriceYen": 150000, "Part": { "Name": "RTX 5070", "Maker": "NVIDIA", "PowerW": 250, "LengthMm": 292, "PerformanceScore": 65.1 } },
+    { "PriceYen": 238000, "Part": { "Name": "RTX 5070 Ti", "Maker": "NVIDIA", "PowerW": 300, "LengthMm": 338, "PerformanceScore": 76.2 } },
+    { "PriceYen": 320000, "Part": { "Name": "RTX 5080", "Maker": "NVIDIA", "PowerW": 360, "LengthMm": 373, "PerformanceScore": 81.9 } },
+    { "PriceYen": 1300000, "Part": { "Name": "RTX 5090", "Maker": "NVIDIA", "PowerW": 575, "LengthMm": 357, "PerformanceScore": 100.0 } },
+    { "PriceYen": 100000, "Part": { "Name": "RX 9060 XT 16GB", "Maker": "AMD", "PowerW": 160, "LengthMm": 304, "PerformanceScore": 48.2 } },
+    { "PriceYen": 143000, "Part": { "Name": "RX 9070", "Maker": "AMD", "PowerW": 220, "LengthMm": 330, "PerformanceScore": 69.1 } },
+    { "PriceYen": 160000, "Part": { "Name": "RX 9070 XT", "Maker": "AMD", "PowerW": 304, "LengthMm": 330, "PerformanceScore": 76.9 } },
+    { "PriceYen": null, "Part": { "Name": "RTX 3060 (12GB)", "Maker": "NVIDIA", "PowerW": 170, "LengthMm": 253, "PerformanceScore": 30.2 } },
+    { "PriceYen": null, "Part": { "Name": "RTX 4060", "Maker": "NVIDIA", "PowerW": 115, "LengthMm": 247, "PerformanceScore": 35.1 } },
+    { "PriceYen": null, "Part": { "Name": "RTX 4070", "Maker": "NVIDIA", "PowerW": 200, "LengthMm": 307, "PerformanceScore": 54.7 } },
+    { "PriceYen": null, "Part": { "Name": "RX 6600", "Maker": "AMD", "PowerW": 132, "LengthMm": 305, "PerformanceScore": 25.5 } }
+  ]
+}

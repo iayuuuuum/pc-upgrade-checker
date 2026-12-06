@@ -70,8 +70,8 @@ namespace PcUpgradeChecker.Web.Migrations
                     b.Property<int>("MaxPowerW")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("PerformanceScore")
-                        .HasColumnType("INTEGER");
+                    b.Property<double>("PerformanceScore")
+                        .HasColumnType("REAL");
 
                     b.Property<string>("Socket")
                         .IsRequired()
@@ -87,8 +87,8 @@ namespace PcUpgradeChecker.Web.Migrations
                     b.Property<int>("LengthMm")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("PerformanceScore")
-                        .HasColumnType("INTEGER");
+                    b.Property<double>("PerformanceScore")
+                        .HasColumnType("REAL");
 
                     b.Property<int>("PowerW")
                         .HasColumnType("INTEGER");

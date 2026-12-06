@@ -9,6 +9,9 @@ public class Gpu : Part
     /// <summary>カードの長さ(mm)。ケースに入るかのチェックに使う。</summary>
     public int LengthMm { get; set; }
 
-    /// <summary>性能スコア(公開ベンチマークを参考に手入力)。</summary>
-    public int PerformanceScore { get; set; }
+    /// <summary>
+    /// 性能スコア(公開ベンチマークを参考に手入力)。
+    /// レビュー記事の値が 43.4 のような小数なので、小数を入れられる double にしている。
+    /// </summary>
+    public double PerformanceScore { get; set; }
 }

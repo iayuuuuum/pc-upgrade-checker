@@ -1,0 +1,11 @@
+{
+  "RecordedOn": "2026-12-06",
+  "Source": "手入力",
+  "Items": [
+    { "PriceYen": 10800, "Part": { "Name": "AM4・DDR4", "Socket": "AM4", "MemoryType": "DDR4" } },
+    { "PriceYen": 19800, "Part": { "Name": "AM5・DDR5", "Socket": "AM5", "MemoryType": "DDR5" } },
+    { "PriceYen": 16500, "Part": { "Name": "LGA1700・DDR4", "Socket": "LGA1700", "MemoryType": "DDR4" } },
+    { "PriceYen": 8190, "Part": { "Name": "LGA1700・DDR5", "Socket": "LGA1700", "MemoryType": "DDR5" } },
+    { "PriceYen": 25980, "Part": { "Name": "LGA1851・DDR5", "Socket": "LGA1851", "MemoryType": "DDR5" } }
+  ]
+}

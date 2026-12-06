@@ -28,6 +28,10 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
+
+    // DB が空なら、Data/Seed/ の JSON からパーツと価格を入れる(入っていれば何もしない)。
+    var seedFolder = Path.Combine(app.Environment.ContentRootPath, "Data", "Seed");
+    SeedData.AddIfEmpty(db, seedFolder);
 }
 
 // Configure the HTTP request pipeline.

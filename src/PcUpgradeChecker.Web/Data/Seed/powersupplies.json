@@ -1,0 +1,13 @@
+{
+  "RecordedOn": "2026-12-06",
+  "Source": "手入力",
+  "Items": [
+    { "PriceYen": 14000, "Part": { "Name": "550W", "CapacityW": 550 } },
+    { "PriceYen": 9600, "Part": { "Name": "650W", "CapacityW": 650 } },
+    { "PriceYen": 13500, "Part": { "Name": "750W", "CapacityW": 750 } },
+    { "PriceYen": 14900, "Part": { "Name": "850W", "CapacityW": 850 } },
+    { "PriceYen": 24000, "Part": { "Name": "1000W", "CapacityW": 1000 } },
+    { "PriceYen": 22100, "Part": { "Name": "1200W", "CapacityW": 1200 } },
+    { "PriceYen": 28000, "Part": { "Name": "1300W", "CapacityW": 1300 } }
+  ]
+}

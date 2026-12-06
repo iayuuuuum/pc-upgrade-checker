@@ -1,0 +1,9 @@
+{
+  "RecordedOn": "2026-12-06",
+  "Source": "手入力",
+  "Items": [
+    { "PriceYen": 3500, "Part": { "Name": "グラボ最大長 〜300mm", "MaxGpuLengthMm": 300 } },
+    { "PriceYen": 7000, "Part": { "Name": "グラボ最大長 〜340mm", "MaxGpuLengthMm": 340 } },
+    { "PriceYen": 15000, "Part": { "Name": "グラボ最大長 〜400mm", "MaxGpuLengthMm": 400 } }
+  ]
+}
