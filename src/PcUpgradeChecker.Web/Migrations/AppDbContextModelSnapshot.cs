@@ -67,15 +67,15 @@ namespace PcUpgradeChecker.Web.Migrations
                 {
                     b.HasBaseType("PcUpgradeChecker.Web.Models.Part");
 
+                    b.Property<int>("MaxPowerW")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("PerformanceScore")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Socket")
                         .IsRequired()
                         .HasColumnType("TEXT");
-
-                    b.Property<int>("TdpW")
-                        .HasColumnType("INTEGER");
 
                     b.ToTable("Cpus", (string)null);
                 });
