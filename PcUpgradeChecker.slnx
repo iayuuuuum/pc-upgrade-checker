@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/PcUpgradeChecker.Web/PcUpgradeChecker.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PcUpgradeChecker.Tests/PcUpgradeChecker.Tests.csproj" />
+  </Folder>
 </Solution>

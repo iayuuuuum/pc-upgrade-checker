@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using PcUpgradeChecker.Web.Data;
+using PcUpgradeChecker.Web.Logic;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,13 @@ sqliteSettings.DataSource = Path.Combine(builder.Environment.ContentRootPath, sq
 // DB を使えるように登録する。
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(sqliteSettings.ToString()));
+
+// 互換性チェックの設定値を appsettings.json の "Compatibility" から読み、判定のクラスと一緒に登録する。
+// 登録しておくと、段階8で画面のクラスから受け取って使える。
+var compatibilitySettings = builder.Configuration.GetSection("Compatibility").Get<CompatibilitySettings>()
+    ?? throw new InvalidOperationException("appsettings.json に Compatibility がありません。");
+builder.Services.AddSingleton(compatibilitySettings);
+builder.Services.AddSingleton<CompatibilityChecker>();
 
 var app = builder.Build();
 
