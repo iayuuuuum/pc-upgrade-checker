@@ -1,10 +1,71 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "構成入力";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1>PCアップグレード診断</h1>
+<p>今のPC構成を選ぶと、パーツ交換に伴って必要になる交換まで含めた総額の目安を出します。</p>
+
+@* method="get" にすると、選んだ値が /Result?CpuId=2&... のように URL に入る。
+   ログイン不要で、戻るボタンが使え、URL で結果を共有できるようにするため(設計.md 4.2) *@
+<form method="get" asp-page="/Result">
+    <h2 class="h5 mt-4">今の構成</h2>
+
+    <div class="mb-3">
+        <label asp-for="CpuId" class="form-label">CPU</label>
+        <select asp-for="CpuId" asp-items="Model.CpuOptions" class="form-select" required>
+            <option value="">選んでください</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MotherboardId" class="form-label">マザボ(ソケット・メモリ規格)</label>
+        <select asp-for="MotherboardId" asp-items="Model.MotherboardOptions" class="form-select" required>
+            <option value="">選んでください</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MemoryId" class="form-label">メモリ(規格・容量)</label>
+        <select asp-for="MemoryId" asp-items="Model.MemoryOptions" class="form-select" required>
+            <option value="">選んでください</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="GpuId" class="form-label">グラボ</label>
+        <select asp-for="GpuId" asp-items="Model.GpuOptions" class="form-select" required>
+            <option value="">選んでください</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PowerSupplyId" class="form-label">電源(容量)</label>
+        <select asp-for="PowerSupplyId" asp-items="Model.PowerSupplyOptions" class="form-select" required>
+            <option value="">選んでください</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CaseId" class="form-label">ケース(入るグラボの最大長)</label>
+        @* 「分からない」は空欄で送る。その場合、グラボが入るかは「要確認」になる *@
+        <select asp-for="CaseId" asp-items="Model.CaseOptions" class="form-select">
+            <option value="">分からない</option>
+        </select>
+    </div>
+
+    <h2 class="h5 mt-4">替えたいパーツ</h2>
+    <div class="mb-3">
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" asp-for="Target" value="Cpu" id="target-cpu" />
+            <label class="form-check-label" for="target-cpu">CPU</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" asp-for="Target" value="Gpu" id="target-gpu" />
+            <label class="form-check-label" for="target-gpu">グラボ</label>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">診断する</button>
+</form>

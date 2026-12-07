@@ -28,6 +28,11 @@ var compatibilitySettings = builder.Configuration.GetSection("Compatibility").Ge
 builder.Services.AddSingleton(compatibilitySettings);
 builder.Services.AddSingleton<CompatibilityChecker>();
 builder.Services.AddSingleton<UpgradePlanner>();
+builder.Services.AddSingleton<CandidateListBuilder>();
+
+// DB からパーツを読むクラス。DB(AppDbContext)はリクエストごとに作られるので、
+// それを使うこのクラスも AddScoped(リクエストごとに1つ)で登録する。
+builder.Services.AddScoped<CatalogLoader>();
 
 var app = builder.Build();
 

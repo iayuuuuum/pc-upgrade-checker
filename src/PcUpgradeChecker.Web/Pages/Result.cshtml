@@ -1,0 +1,113 @@
+@page
+@model ResultModel
+@using PcUpgradeChecker.Web.Logic
+@{
+    ViewData["Title"] = "診断結果";
+}
+
+<h1>診断結果</h1>
+
+@if (Model.TargetError != null)
+{
+    <div class="alert alert-danger">@Model.TargetError</div>
+    <a href="@Model.GetEditUrl()">構成を直す</a>
+    return;
+}
+
+@if (Model.CurrentBuild == null)
+{
+    <div class="alert alert-danger">
+        次のパーツが選ばれていないか、見つかりませんでした:
+        @string.Join("、", Model.NotFoundPartTypes.Select(PartTypeNames.ToJapanese))
+    </div>
+    <a href="@Model.GetEditUrl()">構成を直す</a>
+    return;
+}
+
+@{
+    var build = Model.CurrentBuild;
+}
+
+<h2 class="h5 mt-4">今の構成</h2>
+<table class="table table-sm w-auto">
+    <tbody>
+        <tr><th>CPU</th><td>@($"{build.Cpu.Name}({build.Cpu.Socket})")</td></tr>
+        <tr><th>マザボ</th><td>@build.Motherboard.Name</td></tr>
+        <tr><th>メモリ</th><td>@build.Memory.Name</td></tr>
+        <tr><th>グラボ</th><td>@build.Gpu.Name</td></tr>
+        <tr><th>電源</th><td>@build.PowerSupply.Name</td></tr>
+        <tr><th>ケース</th><td>@(build.Case?.Name ?? "分からない")</td></tr>
+    </tbody>
+</table>
+<p>
+    替えたいパーツ:<strong>@PartTypeNames.ToJapanese(Model.Target)</strong>
+    <a href="@Model.GetEditUrl()" class="ms-3">構成を直す</a>
+</p>
+
+<h2 class="h5 mt-4">候補(総額の安い順)</h2>
+
+@if (Model.Plans.Count == 0)
+{
+    <p>@($"今の{PartTypeNames.ToJapanese(Model.Target)}より性能スコアが高く、価格の記録がある候補はありません。")</p>
+    return;
+}
+
+<p class="text-muted small">
+    @($"価格は{Model.GetPriceMonthLabel()}時点の目安です。")メモリ・マザボ・電源・ケースは規格ごとの相場で、選ぶ製品によって前後します。
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>候補</th>
+            <th>連鎖で必要な交換</th>
+            <th class="text-end">総額の目安</th>
+            <th>要確認</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var plan in Model.Plans)
+        {
+            // 1行目は候補、2行目以降は連鎖で必要になったパーツ
+            var candidate = plan.Items[0];
+            var chainItems = plan.Items.Skip(1).ToList();
+
+            <tr>
+                <td>
+                    <strong>@candidate.Part.Name</strong><br />
+                    <span class="small">@($"約{candidate.PriceYen:N0}円")</span>
+                </td>
+                <td>
+                    @if (chainItems.Count == 0 && plan.MissingPartTypes.Count == 0)
+                    {
+                        <span>なし</span>
+                    }
+                    @foreach (var item in chainItems)
+                    {
+                        <div>@($"{PartTypeNames.ToJapanese(item.PartType)}:{item.Part.Name} 約{item.PriceYen:N0}円")</div>
+                    }
+                    @foreach (var partType in plan.MissingPartTypes)
+                    {
+                        <div class="text-danger">@($"{PartTypeNames.ToJapanese(partType)}:対応する製品が未登録")</div>
+                    }
+                    <div class="small text-muted">@($"必要な電源容量の目安:{plan.RequiredPowerSupplyW}W")</div>
+                </td>
+                <td class="text-end">
+                    <strong>@($"約{plan.TotalPriceYen:N0}円")</strong>
+                    @if (plan.MissingPartTypes.Count > 0)
+                    {
+                        <div class="small text-danger">未登録の分を含みません</div>
+                    }
+                </td>
+                <td>
+                    <ul class="small mb-0 ps-3">
+                        @foreach (var warning in plan.Warnings)
+                        {
+                            <li>@warning</li>
+                        }
+                    </ul>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
