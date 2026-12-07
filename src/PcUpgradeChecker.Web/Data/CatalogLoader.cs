@@ -45,6 +45,25 @@ public class CatalogLoader
         };
     }
 
+    // ---- 性能の計算の準備 ----
+
+    /// <summary>
+    /// 設定の基準製品(名前)の性能スコアを DB から読み、PerformanceCalculator を作る。
+    /// 名前が DB に見つからないのは設定の書き間違いなので、例外にして気づけるようにする
+    /// (起動時に1回だけ呼ぶので、使い始める前に分かる)。
+    /// </summary>
+    public PerformanceCalculator CreatePerformanceCalculator(PerformanceSettings settings)
+    {
+        var baselineCpu = _db.Cpus.FirstOrDefault(cpu => cpu.Name == settings.BaselineCpuName)
+            ?? throw new InvalidOperationException(
+                $"appsettings.json の Performance:BaselineCpuName「{settings.BaselineCpuName}」が DB の CPU にありません。");
+        var baselineGpu = _db.Gpus.FirstOrDefault(gpu => gpu.Name == settings.BaselineGpuName)
+            ?? throw new InvalidOperationException(
+                $"appsettings.json の Performance:BaselineGpuName「{settings.BaselineGpuName}」が DB のグラボにありません。");
+
+        return new PerformanceCalculator(baselineCpu.PerformanceScore, baselineGpu.PerformanceScore, settings.BottleneckThreshold);
+    }
+
     // ---- 今の構成を読む ----
 
     /// <summary>

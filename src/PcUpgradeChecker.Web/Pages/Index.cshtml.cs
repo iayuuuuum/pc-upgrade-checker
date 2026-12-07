@@ -1,8 +1,5 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PcUpgradeChecker.Web.Data;
-using PcUpgradeChecker.Web.Logic;
 
 namespace PcUpgradeChecker.Web.Pages;
 
@@ -10,7 +7,7 @@ namespace PcUpgradeChecker.Web.Pages;
 /// ① 構成入力(URL は /)。今の構成と替えたい種類を選び、GET で /Result に送る。
 /// 入力の受け取りと表示だけを行い、判定はしない。
 /// </summary>
-public class IndexModel : PageModel
+public class IndexModel : BuildQueryPageModel
 {
     private readonly CatalogLoader _loader;
 
@@ -19,21 +16,8 @@ public class IndexModel : PageModel
         _loader = loader;
     }
 
-    // ---- 選ばれている値 ----
-    // SupportsGet = true で、URL のクエリ文字列(?CpuId=2 など)からも値を受け取る。
-    // ②診断結果の「構成を直す」から戻ってきたときに、前の選択を残しておくため。
-
-    [BindProperty(SupportsGet = true)] public int? CpuId { get; set; }
-    [BindProperty(SupportsGet = true)] public int? MotherboardId { get; set; }
-    [BindProperty(SupportsGet = true)] public int? MemoryId { get; set; }
-    [BindProperty(SupportsGet = true)] public int? GpuId { get; set; }
-    [BindProperty(SupportsGet = true)] public int? PowerSupplyId { get; set; }
-
-    /// <summary>ケース。空欄(null)は「分からない」。</summary>
-    [BindProperty(SupportsGet = true)] public int? CaseId { get; set; }
-
-    /// <summary>替えたい種類(CPU / グラボ)。おまかせは段階9で追加する。</summary>
-    [BindProperty(SupportsGet = true)] public PartType Target { get; set; } = PartType.Cpu;
+    // 選ばれている値(CpuId など)は親クラス BuildQueryPageModel にある。
+    // ②診断結果の「構成を直す」から戻ってきたときは、クエリ文字列から前の選択が入る。
 
     // ---- プルダウンの選択肢 ----
 

@@ -99,11 +99,17 @@ public class UpgradePlanner
     /// <summary>
     /// 新しい構成を ①ソケット ②メモリ規格 ③ケース ④電源 の順に調べ、必要なパーツを plan に追加する。
     /// 選んだパーツは newBuild にも入れて、次のチェックはそのパーツで行う。
+    /// チェックごとの結果と根拠も plan.Checks に記録する(③候補の詳細で表示するため)。
     /// </summary>
     private void AddChainParts(UpgradePlan plan, PcBuild newBuild, PartCatalog catalog)
     {
         // ① ソケットが合わなければマザボを選ぶ
-        if (!_checker.IsSocketCompatible(newBuild.Cpu, newBuild.Motherboard))
+        string socketBasis = $"CPU {newBuild.Cpu.Name}:{newBuild.Cpu.Socket} / マザボ {newBuild.Motherboard.Name}:{newBuild.Motherboard.Socket}";
+        if (_checker.IsSocketCompatible(newBuild.Cpu, newBuild.Motherboard))
+        {
+            AddCheck(plan, "① ソケット", CheckOutcome.Compatible, socketBasis);
+        }
+        else
         {
             var motherboard = ChooseMotherboard(newBuild.Cpu, newBuild.Memory, catalog);
             if (motherboard == null)
@@ -111,62 +117,104 @@ public class UpgradePlanner
                 // マザボが決まらないと、メモリが合うかも分からないので、マザボを未登録としてここで止める。
                 // ケースと電源はマザボと関係ないので、このあと続けて調べる。
                 plan.MissingPartTypes.Add(PartType.Motherboard);
+                AddCheck(plan, "① ソケット", CheckOutcome.NotRegistered, $"{socketBasis} → 合うマザボが未登録");
             }
             else
             {
                 AddItem(plan, PartType.Motherboard, motherboard);
                 newBuild.Motherboard = motherboard;
+                AddCheck(plan, "① ソケット", CheckOutcome.Replaced, $"{socketBasis} → {motherboard.Name} に交換");
             }
         }
 
         // ② メモリ規格が合わなければメモリを選ぶ(マザボが未登録のときは調べない)
-        if (!plan.MissingPartTypes.Contains(PartType.Motherboard)
-            && !_checker.IsMemoryCompatible(newBuild.Motherboard, newBuild.Memory))
+        if (plan.MissingPartTypes.Contains(PartType.Motherboard))
         {
-            var memory = ChooseMemory(newBuild.Motherboard.MemoryType, newBuild.Memory.CapacityGb, catalog);
-            if (memory == null)
+            AddCheck(plan, "② メモリ規格", CheckOutcome.NotChecked, "マザボが決まらないため判定できません");
+        }
+        else
+        {
+            string memoryBasis = $"マザボ {newBuild.Motherboard.Name}:{newBuild.Motherboard.MemoryType} / メモリ {newBuild.Memory.Name}:{newBuild.Memory.MemoryType}";
+            if (_checker.IsMemoryCompatible(newBuild.Motherboard, newBuild.Memory))
             {
-                plan.MissingPartTypes.Add(PartType.Memory);
+                AddCheck(plan, "② メモリ規格", CheckOutcome.Compatible, memoryBasis);
             }
             else
             {
-                AddItem(plan, PartType.Memory, memory);
-                newBuild.Memory = memory;
+                var memory = ChooseMemory(newBuild.Motherboard.MemoryType, newBuild.Memory.CapacityGb, catalog);
+                if (memory == null)
+                {
+                    plan.MissingPartTypes.Add(PartType.Memory);
+                    AddCheck(plan, "② メモリ規格", CheckOutcome.NotRegistered, $"{memoryBasis} → 合うメモリ({newBuild.Memory.CapacityGb}GB 以上)が未登録");
+                }
+                else
+                {
+                    AddItem(plan, PartType.Memory, memory);
+                    AddCheck(plan, "② メモリ規格", CheckOutcome.Replaced, $"{memoryBasis} → {memory.Name} に交換(今の容量 {newBuild.Memory.CapacityGb}GB 以上で一番安いもの)");
+                    newBuild.Memory = memory;
+                }
             }
         }
 
         // ③ グラボがケースに入らなければケースを選ぶ(ケースが「分からない」ときは判定しない)
-        if (newBuild.Case != null && !_checker.FitsInCase(newBuild.Gpu, newBuild.Case))
+        if (newBuild.Case == null)
+        {
+            AddCheck(plan, "③ ケース", CheckOutcome.NeedsCheck, $"グラボ {newBuild.Gpu.Name}:{newBuild.Gpu.LengthMm}mm / ケースの対応長が分からない");
+        }
+        else
         {
             var gpu = newBuild.Gpu;
-            var pcCase = Cheapest(catalog.Cases.Where(c => _checker.FitsInCase(gpu, c)));
-            if (pcCase == null)
+            string caseBasis = $"グラボ {gpu.Name}:{gpu.LengthMm}mm / ケース {newBuild.Case.Name}:最大 {newBuild.Case.MaxGpuLengthMm}mm";
+            if (_checker.FitsInCase(gpu, newBuild.Case))
             {
-                plan.MissingPartTypes.Add(PartType.Case);
+                AddCheck(plan, "③ ケース", CheckOutcome.Compatible, caseBasis);
             }
             else
             {
-                AddItem(plan, PartType.Case, pcCase);
-                newBuild.Case = pcCase;
+                var pcCase = Cheapest(catalog.Cases.Where(c => _checker.FitsInCase(gpu, c)));
+                if (pcCase == null)
+                {
+                    plan.MissingPartTypes.Add(PartType.Case);
+                    AddCheck(plan, "③ ケース", CheckOutcome.NotRegistered, $"{caseBasis} → 入るケースが未登録");
+                }
+                else
+                {
+                    AddItem(plan, PartType.Case, pcCase);
+                    newBuild.Case = pcCase;
+                    AddCheck(plan, "③ ケース", CheckOutcome.Replaced, $"{caseBasis} → {pcCase.Name} に交換");
+                }
             }
         }
 
         // ④ 電源が足りなければ、必要な容量以上で一番安い電源を選ぶ
         plan.RequiredPowerSupplyW = _checker.GetRequiredPowerSupplyW(newBuild.Cpu, newBuild.Gpu);
-        if (newBuild.PowerSupply.CapacityW < plan.RequiredPowerSupplyW)
+        string powerBasis = $"{_checker.ExplainRequiredPowerSupplyW(newBuild.Cpu, newBuild.Gpu)} 必要 / 電源 {newBuild.PowerSupply.CapacityW}W";
+        if (newBuild.PowerSupply.CapacityW >= plan.RequiredPowerSupplyW)
+        {
+            AddCheck(plan, "④ 電源", CheckOutcome.Compatible, powerBasis);
+        }
+        else
         {
             int requiredW = plan.RequiredPowerSupplyW;
             var powerSupply = Cheapest(catalog.PowerSupplies.Where(p => p.CapacityW >= requiredW));
             if (powerSupply == null)
             {
                 plan.MissingPartTypes.Add(PartType.PowerSupply);
+                AddCheck(plan, "④ 電源", CheckOutcome.NotRegistered, $"{powerBasis} → 足りる電源が未登録");
             }
             else
             {
                 AddItem(plan, PartType.PowerSupply, powerSupply);
                 newBuild.PowerSupply = powerSupply;
+                AddCheck(plan, "④ 電源", CheckOutcome.Replaced, $"{powerBasis} → {powerSupply.Name} に交換");
             }
         }
+    }
+
+    /// <summary>チェック1つ分の結果を plan に記録する。</summary>
+    private static void AddCheck(UpgradePlan plan, string name, CheckOutcome outcome, string basis)
+    {
+        plan.Checks.Add(new CompatibilityCheckRecord { Name = name, Outcome = outcome, Basis = basis });
     }
 
     /// <summary>

@@ -1,0 +1,129 @@
+@page
+@model PartsModel
+@using PcUpgradeChecker.Web.Logic
+@using System.Globalization
+@{
+    ViewData["Title"] = "パーツ一覧";
+}
+
+<h1>パーツ一覧</h1>
+<p>診断に使っている登録済みのパーツと、仕様・価格の一覧です。</p>
+
+<ul class="small">
+    <li>CPU・グラボは製品ごと、それ以外(マザボ・メモリ・電源・ケース)は規格の代表で登録しています。</li>
+    <li>価格は手入力の目安です。CPU・グラボは製品の目安価格、それ以外は規格ごとの相場で、選ぶ製品によって前後します。</li>
+    <li>「価格なし」の製品は、新品が見つからなかったもの(生産終了など)です。今の構成としては選べますが、候補には出しません。</li>
+    <li>性能スコアは、ゲームのフルHDでの実測値をもとにした目安です。グラボは Tom's Hardware の GPU 階層表(1080p Ultra・ラスタライズ)、CPU は Tom's Hardware の CPU 階層表(1080p)を主にし、載っていない製品は TechSpot の値を換算しています。</li>
+</ul>
+
+<h2 class="h5 mt-4">CPU</h2>
+<table class="table table-sm">
+    <thead>
+        <tr><th>製品</th><th>メーカー</th><th>ソケット</th><th class="text-end">最大消費電力</th><th class="text-end">性能スコア</th><th>価格</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var cpu in Model.Cpus)
+        {
+            <tr>
+                <td>@cpu.Name</td>
+                <td>@cpu.Maker</td>
+                <td>@cpu.Socket</td>
+                <td class="text-end">@($"{cpu.MaxPowerW}W")</td>
+                <td class="text-end">@(cpu.PerformanceScore.ToString("0.#", CultureInfo.InvariantCulture))</td>
+                <td>@PriceLabels.FormatPartPrice(PartType.Cpu, cpu)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h5 mt-4">グラボ</h2>
+<table class="table table-sm">
+    <thead>
+        <tr><th>製品</th><th>メーカー</th><th class="text-end">消費電力</th><th class="text-end">長さ</th><th class="text-end">性能スコア</th><th>価格</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var gpu in Model.Gpus)
+        {
+            <tr>
+                <td>@gpu.Name</td>
+                <td>@gpu.Maker</td>
+                <td class="text-end">@($"{gpu.PowerW}W")</td>
+                <td class="text-end">@($"{gpu.LengthMm}mm")</td>
+                <td class="text-end">@(gpu.PerformanceScore.ToString("0.#", CultureInfo.InvariantCulture))</td>
+                <td>@PriceLabels.FormatPartPrice(PartType.Gpu, gpu)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<p class="small text-muted">グラボの長さは、その GPU の売れ筋モデルの中で長めの値です(短めにすると「入らないのに入る」と出てしまうため)。</p>
+
+<h2 class="h5 mt-4">マザボ</h2>
+<table class="table table-sm w-auto">
+    <thead>
+        <tr><th>規格</th><th>ソケット</th><th>メモリ規格</th><th>価格</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var motherboard in Model.Catalog.Motherboards)
+        {
+            <tr>
+                <td>@motherboard.Name</td>
+                <td>@motherboard.Socket</td>
+                <td>@motherboard.MemoryType</td>
+                <td>@PriceLabels.FormatPartPrice(PartType.Motherboard, motherboard)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h5 mt-4">メモリ</h2>
+<table class="table table-sm w-auto">
+    <thead>
+        <tr><th>規格</th><th>メモリ規格</th><th class="text-end">容量</th><th>価格</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var memory in Model.Catalog.Memories)
+        {
+            <tr>
+                <td>@memory.Name</td>
+                <td>@memory.MemoryType</td>
+                <td class="text-end">@($"{memory.CapacityGb}GB")</td>
+                <td>@PriceLabels.FormatPartPrice(PartType.Memory, memory)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h5 mt-4">電源</h2>
+<table class="table table-sm w-auto">
+    <thead>
+        <tr><th>規格</th><th class="text-end">容量</th><th>価格</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var powerSupply in Model.Catalog.PowerSupplies)
+        {
+            <tr>
+                <td>@powerSupply.Name</td>
+                <td class="text-end">@($"{powerSupply.CapacityW}W")</td>
+                <td>@PriceLabels.FormatPartPrice(PartType.PowerSupply, powerSupply)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<p class="small text-muted">電源の相場は 80PLUS Gold 以上の製品から取っています。</p>
+
+<h2 class="h5 mt-4">ケース</h2>
+<table class="table table-sm w-auto">
+    <thead>
+        <tr><th>規格</th><th class="text-end">入るグラボの最大長</th><th>価格</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var pcCase in Model.Catalog.Cases)
+        {
+            <tr>
+                <td>@pcCase.Name</td>
+                <td class="text-end">@($"{pcCase.MaxGpuLengthMm}mm")</td>
+                <td>@PriceLabels.FormatPartPrice(PartType.Case, pcCase)</td>
+            </tr>
+        }
+    </tbody>
+</table>

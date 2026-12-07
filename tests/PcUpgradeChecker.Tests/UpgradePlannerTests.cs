@@ -267,6 +267,55 @@ public class UpgradePlannerTests
         Assert.DoesNotContain(plan.Warnings, warning => warning.Contains("容量が足りない"));
     }
 
+    // ---- 互換性チェックの結果と根拠(③候補の詳細で表示する) ----
+
+    /// <summary>プランのチェック結果を、①〜④の順のまま取り出す。</summary>
+    private static CheckOutcome[] OutcomesOf(UpgradePlan plan) => plan.Checks.Select(check => check.Outcome).ToArray();
+
+    [Fact]
+    public void AM5に移るときはソケットとメモリ規格が交換になり根拠を残す()
+    {
+        var plan = _planner.CreateCpuPlan(Am4Build(), Ryzen7_9700X(), SeedCatalog());
+
+        Assert.Equal(new[] { "① ソケット", "② メモリ規格", "③ ケース", "④ 電源" }, plan.Checks.Select(check => check.Name));
+        Assert.Equal(new[] { CheckOutcome.Replaced, CheckOutcome.Replaced, CheckOutcome.Compatible, CheckOutcome.Compatible }, OutcomesOf(plan));
+        Assert.Equal("CPU Ryzen 7 9700X:AM5 / マザボ AM4・DDR4:AM4 → AM5・DDR5 に交換", plan.Checks[0].Basis);
+        // ② は交換後のマザボ(AM5・DDR5)と今のメモリ(DDR4)で判定する
+        Assert.StartsWith("マザボ AM5・DDR5:DDR5 / メモリ DDR4 32GB:DDR4 → DDR5 32GB に交換", plan.Checks[1].Basis);
+    }
+
+    [Fact]
+    public void 電源の根拠には計算式を出す()
+    {
+        // RTX 5090:(88 + 575 + 100) × 1.3 = 991.9 → 992W。750W では足りず 1200W に交換
+        var plan = _planner.CreateGpuPlan(Am4Build(), Rtx5090(), SeedCatalog());
+
+        Assert.Equal(new[] { CheckOutcome.Compatible, CheckOutcome.Compatible, CheckOutcome.Replaced, CheckOutcome.Replaced }, OutcomesOf(plan));
+        Assert.Equal("(88 + 575 + その他 100) × 1.3 = 991.9 → 992W 必要 / 電源 750W → 1200W に交換", plan.Checks[3].Basis);
+    }
+
+    [Fact]
+    public void マザボが未登録ならメモリ規格は判定できないと記録する()
+    {
+        var catalog = SeedCatalog();
+        catalog.Motherboards.RemoveAll(motherboard => motherboard.Socket == Socket.AM5);
+
+        var plan = _planner.CreateCpuPlan(Am4Build(), Ryzen7_9700X(), catalog);
+
+        Assert.Equal(new[] { CheckOutcome.NotRegistered, CheckOutcome.NotChecked, CheckOutcome.Compatible, CheckOutcome.Compatible }, OutcomesOf(plan));
+    }
+
+    [Fact]
+    public void ケースが分からないときはケースのチェックを要確認にする()
+    {
+        var build = Am4Build();
+        build.Case = null;
+
+        var plan = _planner.CreateGpuPlan(build, Rtx5060(), SeedCatalog());
+
+        Assert.Equal(CheckOutcome.NeedsCheck, plan.Checks[2].Outcome);
+    }
+
     // ---- 価格・その他 ----
 
     [Fact]

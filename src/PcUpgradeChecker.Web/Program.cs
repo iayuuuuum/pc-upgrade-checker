@@ -34,6 +34,21 @@ builder.Services.AddSingleton<CandidateListBuilder>();
 // それを使うこのクラスも AddScoped(リクエストごとに1つ)で登録する。
 builder.Services.AddScoped<CatalogLoader>();
 
+// 性能の計算の設定(正規化の基準製品、ボトルネックのしきい値)を appsettings.json の "Performance" から読む。
+var performanceSettings = builder.Configuration.GetSection("Performance").Get<PerformanceSettings>()
+    ?? throw new InvalidOperationException("appsettings.json に Performance がありません。");
+// 画面で「点数は◯◯を100とした値」と基準製品の名前を出すために、設定そのものも登録する
+builder.Services.AddSingleton(performanceSettings);
+
+// 性能の計算のクラスは、基準製品の性能スコアを DB から読んで作る。
+// 最初に使われたとき1回だけ作り、あとは同じものを使い回す(AddSingleton)。
+builder.Services.AddSingleton(serviceProvider =>
+{
+    using var scope = serviceProvider.CreateScope();
+    var loader = scope.ServiceProvider.GetRequiredService<CatalogLoader>();
+    return loader.CreatePerformanceCalculator(performanceSettings);
+});
+
 var app = builder.Build();
 
 // 起動時に、まだ DB に反映していないマイグレーションがあれば反映する(DB ファイルがなければ作る)。
@@ -47,6 +62,10 @@ using (var scope = app.Services.CreateScope())
     var seedFolder = Path.Combine(app.Environment.ContentRootPath, "Data", "Seed");
     SeedData.AddIfEmpty(db, seedFolder);
 }
+
+// 性能の計算のクラスをここで1回作っておく。基準製品の名前が DB になければ、ここで起動が止まるので、
+// 設定の書き間違いに画面を開く前に気づける(シードデータを入れたあとに行う必要がある)。
+app.Services.GetRequiredService<PerformanceCalculator>();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

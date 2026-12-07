@@ -1,3 +1,4 @@
+using System.Globalization;
 using PcUpgradeChecker.Web.Models;
 
 namespace PcUpgradeChecker.Web.Logic;
@@ -46,6 +47,27 @@ public class CompatibilityChecker
         int totalPowerW = cpu.MaxPowerW + gpu.PowerW + _settings.OtherPowerW;
         decimal requiredW = totalPowerW * _settings.PowerSafetyFactor;
         return (int)Math.Ceiling(requiredW);
+    }
+
+    /// <summary>
+    /// 必要な電源容量の計算式を、根拠として画面に出せる文章にする。
+    /// 例:「(88 + 250 + その他 100) × 1.3 = 569.4 → 570W」
+    /// </summary>
+    public string ExplainRequiredPowerSupplyW(Cpu cpu, Gpu gpu)
+    {
+        int totalPowerW = cpu.MaxPowerW + gpu.PowerW + _settings.OtherPowerW;
+        decimal exactW = totalPowerW * _settings.PowerSafetyFactor;
+        int requiredW = GetRequiredPowerSupplyW(cpu, gpu);
+
+        // 小数は国・地域の設定によって「1,3」のように表示が変わるので、InvariantCulture(地域に左右されない書式)で「1.3」にそろえる
+        string factorText = _settings.PowerSafetyFactor.ToString(CultureInfo.InvariantCulture);
+        string exactText = exactW.ToString("0.##", CultureInfo.InvariantCulture);
+
+        // 割り切れたときは「= 650 → 650W」とせず「= 650W」にする
+        string calculation = $"({cpu.MaxPowerW} + {gpu.PowerW} + その他 {_settings.OtherPowerW}) × {factorText}";
+        return exactW == requiredW
+            ? $"{calculation} = {requiredW}W"
+            : $"{calculation} = {exactText} → {requiredW}W";
     }
 
     /// <summary>④ 電源の容量が、必要な電源容量以上か(ちょうど同じなら足りる)。</summary>

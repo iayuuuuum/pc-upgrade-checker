@@ -14,7 +14,7 @@
     return;
 }
 
-@if (Model.CurrentBuild == null)
+@if (Model.CurrentBuild == null || Model.Judgement == null)
 {
     <div class="alert alert-danger">
         次のパーツが選ばれていないか、見つかりませんでした:
@@ -26,6 +26,7 @@
 
 @{
     var build = Model.CurrentBuild;
+    var judgement = Model.Judgement;
 }
 
 <h2 class="h5 mt-4">今の構成</h2>
@@ -40,20 +41,59 @@
     </tbody>
 </table>
 <p>
-    替えたいパーツ:<strong>@PartTypeNames.ToJapanese(Model.Target)</strong>
+    替えたいパーツ:<strong>@UpgradeTargetNames.ToJapanese(Model.Target)</strong>
     <a href="@Model.GetEditUrl()" class="ms-3">構成を直す</a>
 </p>
 
-<h2 class="h5 mt-4">候補(総額の安い順)</h2>
+<h2 class="h5 mt-4">ボトルネックの判定(目安)</h2>
+<div class="border rounded p-3 mb-3">
+    <p class="mb-1"><strong>@PerformanceLabels.DescribeBottleneck(judgement)</strong></p>
+    @if (Model.Target == UpgradeTarget.Auto)
+    {
+        <p class="mb-1">
+            @(judgement.Bottleneck switch
+            {
+                PartType.Cpu => "おまかせのため、CPU の候補を出しています。",
+                PartType.Gpu => "おまかせのため、グラボの候補を出しています。",
+                _ => "おまかせのため、CPU とグラボの両方の候補を出しています。",
+            })
+        </p>
+    }
+    <p class="small text-muted mb-0">
+        @($"根拠:{PerformanceLabels.ExplainBottleneck(judgement)}")
+        @($"点数は、フルHDのゲームでの実測値をもとに、{Model.PerformanceSettings.BaselineCpuName}(CPU)と {Model.PerformanceSettings.BaselineGpuName}(グラボ)を 100 とした目安です。")
+    </p>
+</div>
+
+<h2 class="h5 mt-4">候補</h2>
 
 @if (Model.Plans.Count == 0)
 {
-    <p>@($"今の{PartTypeNames.ToJapanese(Model.Target)}より性能スコアが高く、価格の記録がある候補はありません。")</p>
+    <p>今より性能スコアが高く、価格の記録がある候補はありません。</p>
     return;
 }
 
+<p>
+    並べ替え:
+    @if (Model.CurrentSort == PlanSortOrder.CostPerformance)
+    {
+        <strong>コスパの良い順</strong>
+        <span class="mx-1">|</span>
+        <a href="@Model.GetSortUrl(PlanSortOrder.TotalPrice)">総額の安い順</a>
+    }
+    else
+    {
+        <a href="@Model.GetSortUrl(PlanSortOrder.CostPerformance)">コスパの良い順</a>
+        <span class="mx-1">|</span>
+        <strong>総額の安い順</strong>
+    }
+</p>
+
+<p class="text-muted small mb-1">
+    @($"価格は{Model.GetPriceMonthLabel()}時点の目安です。メモリ・マザボ・電源・ケースは規格ごとの相場で、選ぶ製品によって前後します。")
+</p>
 <p class="text-muted small">
-    @($"価格は{Model.GetPriceMonthLabel()}時点の目安です。")メモリ・マザボ・電源・ケースは規格ごとの相場で、選ぶ製品によって前後します。
+    性能の伸びは、CPU とグラボの点数の小さいほう(実効性能)が何 % 伸びるかの目安です。コスパは「1万円あたり何 % 伸びるか」です。候補の名前を押すと、内訳と判定の根拠を見られます。
 </p>
 
 <table class="table">
@@ -62,6 +102,8 @@
             <th>候補</th>
             <th>連鎖で必要な交換</th>
             <th class="text-end">総額の目安</th>
+            <th class="text-end">性能の伸び<br /><span class="small fw-normal">(目安)</span></th>
+            <th class="text-end">コスパ<br /><span class="small fw-normal">(1万円あたり)</span></th>
             <th>要確認</th>
         </tr>
     </thead>
@@ -74,7 +116,11 @@
 
             <tr>
                 <td>
-                    <strong>@candidate.Part.Name</strong><br />
+                    @if (Model.HasMixedPartTypes())
+                    {
+                        <span class="badge bg-secondary">@PartTypeNames.ToJapanese(candidate.PartType)</span>
+                    }
+                    <a href="@Model.GetDetailUrl(plan)"><strong>@candidate.Part.Name</strong></a><br />
                     <span class="small">@($"約{candidate.PriceYen:N0}円")</span>
                 </td>
                 <td>
@@ -98,6 +144,15 @@
                     {
                         <div class="small text-danger">未登録の分を含みません</div>
                     }
+                </td>
+                <td class="text-end">
+                    @if (plan.Performance != null)
+                    {
+                        @PerformanceLabels.FormatGrowth(plan.Performance.GrowthPercent)
+                    }
+                </td>
+                <td class="text-end">
+                    @PerformanceLabels.FormatCostPerformance(plan.CostPerformance)
                 </td>
                 <td>
                     <ul class="small mb-0 ps-3">

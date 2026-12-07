@@ -93,6 +93,22 @@ public class CompatibilityCheckerTests
         Assert.Equal(715, checker.GetRequiredPowerSupplyW(cpu, Rtx5070()));
     }
 
+    [Fact]
+    public void 必要な電源容量の計算式を根拠の文章にする()
+    {
+        Assert.Equal("(88 + 250 + その他 100) × 1.3 = 569.4 → 570W",
+            _checker.ExplainRequiredPowerSupplyW(Ryzen7_5700X(), Rtx5070()));
+    }
+
+    [Fact]
+    public void 割り切れるときは根拠の文章に切り上げの矢印を出さない()
+    {
+        var cpu = new Cpu { Name = "テスト用", MaxPowerW = 150 };
+
+        Assert.Equal("(150 + 250 + その他 100) × 1.3 = 650W",
+            _checker.ExplainRequiredPowerSupplyW(cpu, Rtx5070()));
+    }
+
     [Theory]
     [InlineData(649, false)]
     [InlineData(650, true)]   // ちょうど同じ容量なら足りる

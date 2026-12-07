@@ -25,6 +25,8 @@ public static class TestParts
     }
 
     // ---- CPU ----
+    public static Cpu Ryzen5_5600() => new Cpu { Name = "Ryzen 5 5600", Socket = Socket.AM4, MaxPowerW = 88, PerformanceScore = 50 }.WithPrice(19000);
+    public static Cpu Ryzen7_9800X3D() => new Cpu { Name = "Ryzen 7 9800X3D", Socket = Socket.AM5, MaxPowerW = 162, PerformanceScore = 97.0 }.WithPrice(60000); // 正規化の基準
     public static Cpu Ryzen7_5700X() => new Cpu { Name = "Ryzen 7 5700X", Socket = Socket.AM4, MaxPowerW = 88, PerformanceScore = 54 }.WithPrice(30000);
     public static Cpu Ryzen7_5800XT() => new Cpu { Name = "Ryzen 7 5800XT", Socket = Socket.AM4, MaxPowerW = 142, PerformanceScore = 54 }.WithPrice(40000);
     public static Cpu Ryzen7_5700X3D() => new() { Name = "Ryzen 7 5700X3D", Socket = Socket.AM4, MaxPowerW = 142, PerformanceScore = 65 }; // 入力専用(価格なし)
@@ -35,7 +37,13 @@ public static class TestParts
     public static Gpu Rtx4060() => new() { Name = "RTX 4060", PowerW = 115, LengthMm = 247, PerformanceScore = 35.1 }; // 入力専用(価格なし)
     public static Gpu Rtx5060() => new Gpu { Name = "RTX 5060", PowerW = 145, LengthMm = 329, PerformanceScore = 43.4 }.WithPrice(84000);
     public static Gpu Rtx5070() => new Gpu { Name = "RTX 5070", PowerW = 250, LengthMm = 292, PerformanceScore = 65.1 }.WithPrice(150000);
-    public static Gpu Rtx5090() => new Gpu { Name = "RTX 5090", PowerW = 575, LengthMm = 357, PerformanceScore = 100.0 }.WithPrice(1300000);
+    public static Gpu Rtx5090() => new Gpu { Name = "RTX 5090", PowerW = 575, LengthMm = 357, PerformanceScore = 100.0 }.WithPrice(1300000); // 正規化の基準
+    public static Gpu Rx9070Xt() => new Gpu { Name = "RX 9070 XT", PowerW = 304, LengthMm = 330, PerformanceScore = 76.9 }.WithPrice(160000);
+
+    // ---- 性能の計算 ----
+
+    /// <summary>appsettings.json と同じ設定の PerformanceCalculator(基準 9800X3D = 97.0、RTX 5090 = 100.0、しきい値 20)。</summary>
+    public static PerformanceCalculator Calculator() => new(baselineCpuScore: 97.0, baselineGpuScore: 100.0, bottleneckThreshold: 20);
 
     // ---- マザボ ----
     public static Motherboard Am4Ddr4() => new Motherboard { Name = "AM4・DDR4", Socket = Socket.AM4, MemoryType = MemoryType.DDR4 }.WithPrice(10800);

@@ -1,0 +1,127 @@
+@page
+@model DetailModel
+@using PcUpgradeChecker.Web.Logic
+@{
+    ViewData["Title"] = "候補の詳細";
+}
+
+@if (Model.Plan == null)
+{
+    <h1>候補の詳細</h1>
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+    <a href="@Model.GetResultUrl()">一覧に戻る</a>
+    <a href="@Model.GetEditUrl()" class="ms-3">構成を直す</a>
+    return;
+}
+
+@{
+    var plan = Model.Plan;
+    var candidate = plan.Items[0];
+}
+
+<h1>@candidate.Part.Name</h1>
+<p>
+    <a href="@Model.GetResultUrl()">一覧に戻る</a>
+    <a href="@Model.GetEditUrl()" class="ms-3">構成を直す</a>
+</p>
+
+<p class="fs-5">
+    総額の目安:<strong>@($"約{plan.TotalPriceYen:N0}円")</strong>
+    @if (plan.MissingPartTypes.Count > 0)
+    {
+        <span class="small text-danger ms-2">未登録の分を含みません</span>
+    }
+</p>
+
+@if (plan.Performance != null)
+{
+    var estimate = plan.Performance;
+    <h2 class="h5 mt-4">性能の伸び(目安)</h2>
+    <table class="table w-auto">
+        <thead>
+            <tr><th></th><th class="text-end">CPU</th><th class="text-end">グラボ</th><th class="text-end">実効性能<br /><span class="small fw-normal">(小さいほう)</span></th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th>交換前</th>
+                <td class="text-end">@PerformanceLabels.FormatPoints(estimate.BeforeCpuPoints)</td>
+                <td class="text-end">@PerformanceLabels.FormatPoints(estimate.BeforeGpuPoints)</td>
+                <td class="text-end">@PerformanceLabels.FormatPoints(estimate.BeforeEffectivePoints)</td>
+            </tr>
+            <tr>
+                <th>交換後</th>
+                <td class="text-end">@PerformanceLabels.FormatPoints(estimate.AfterCpuPoints)</td>
+                <td class="text-end">@PerformanceLabels.FormatPoints(estimate.AfterGpuPoints)</td>
+                <td class="text-end"><strong>@PerformanceLabels.FormatPoints(estimate.AfterEffectivePoints)</strong></td>
+            </tr>
+        </tbody>
+    </table>
+    <ul>
+        <li>@($"性能の伸び:{DetailModel.ExplainGrowth(estimate)}")</li>
+        <li>@($"コスパ:{DetailModel.ExplainCostPerformance(plan)}")</li>
+    </ul>
+    <p class="small text-muted">
+        @($"点数は、フルHDのゲームでの実測値をもとに、{Model.PerformanceSettings.BaselineCpuName}(CPU)と {Model.PerformanceSettings.BaselineGpuName}(グラボ)を 100 とした目安です。")
+        ゲームのフレームは CPU とグラボの遅いほうに合わせて決まるため、点数の小さいほうを「実効性能」としています。
+        ボトルネックでない側を強化しても、実効性能は伸びません。
+    </p>
+}
+
+<h2 class="h5 mt-4">買うパーツの内訳</h2>
+<table class="table w-auto">
+    <thead>
+        <tr><th>種類</th><th>パーツ</th><th class="text-end">価格</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in plan.Items)
+        {
+            <tr>
+                <td>@PartTypeNames.ToJapanese(item.PartType)</td>
+                <td>
+                    @item.Part.Name
+                    @if (!PriceLabels.IsProduct(item.PartType))
+                    {
+                        <div class="small text-muted">具体的な製品は、この規格に合うものを選んでください。</div>
+                    }
+                </td>
+                <td class="text-end">@PriceLabels.FormatItemPrice(item)</td>
+            </tr>
+        }
+        @foreach (var partType in plan.MissingPartTypes)
+        {
+            <tr class="text-danger">
+                <td>@PartTypeNames.ToJapanese(partType)</td>
+                <td>対応する製品が未登録</td>
+                <td class="text-end">-</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h5 mt-4">互換性チェックの結果</h2>
+<p class="small text-muted">決まった順番(①〜④)で1回ずつチェックし、合わないパーツは条件を満たす中で一番安いものに交換します。</p>
+<table class="table">
+    <thead>
+        <tr><th>チェック</th><th>結果</th><th>根拠</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var check in plan.Checks)
+        {
+            var (label, cssClass) = DetailModel.DescribeOutcome(check.Outcome);
+            <tr>
+                <td class="text-nowrap">@check.Name</td>
+                <td class="text-nowrap @cssClass">@label</td>
+                <td>@check.Basis</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<p class="small text-muted">電源は、最大消費電力に余裕の倍率をかけて大きめに見積もっています(目安)。</p>
+
+<h2 class="h5 mt-4">要確認</h2>
+<ul>
+    @foreach (var warning in plan.Warnings)
+    {
+        <li>@warning</li>
+    }
+</ul>
