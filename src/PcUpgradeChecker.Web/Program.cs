@@ -27,6 +27,7 @@ var compatibilitySettings = builder.Configuration.GetSection("Compatibility").Ge
     ?? throw new InvalidOperationException("appsettings.json に Compatibility がありません。");
 builder.Services.AddSingleton(compatibilitySettings);
 builder.Services.AddSingleton<CompatibilityChecker>();
+builder.Services.AddSingleton<UpgradePlanner>();
 
 var app = builder.Build();
 

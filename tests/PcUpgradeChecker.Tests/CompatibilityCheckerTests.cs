@@ -1,5 +1,7 @@
 using PcUpgradeChecker.Web.Logic;
 using PcUpgradeChecker.Web.Models;
+// TestParts のメソッドを、TestParts. を付けずに Ryzen7_5700X() のように呼べるようにする
+using static PcUpgradeChecker.Tests.TestParts;
 
 namespace PcUpgradeChecker.Tests;
 
@@ -17,34 +19,7 @@ public class CompatibilityCheckerTests
         PowerSafetyFactor = 1.3m,
     });
 
-    // ---- テストで使うパーツ(シードデータと同じ値) ----
-
-    private static Cpu Ryzen7_5700X() => new() { Name = "Ryzen 7 5700X", Socket = Socket.AM4, MaxPowerW = 88, PerformanceScore = 54 };
-    private static Cpu Ryzen7_5800XT() => new() { Name = "Ryzen 7 5800XT", Socket = Socket.AM4, MaxPowerW = 142, PerformanceScore = 54 };
-    private static Cpu Ryzen7_9700X() => new() { Name = "Ryzen 7 9700X", Socket = Socket.AM5, MaxPowerW = 88, PerformanceScore = 74 };
-
-    private static Gpu Rtx5070() => new() { Name = "RTX 5070", PowerW = 250, LengthMm = 292, PerformanceScore = 65.1 };
-    private static Gpu Rtx5090() => new() { Name = "RTX 5090", PowerW = 575, LengthMm = 357, PerformanceScore = 100.0 };
-
-    private static Motherboard Am4Ddr4() => new() { Name = "AM4・DDR4", Socket = Socket.AM4, MemoryType = MemoryType.DDR4 };
-    private static Motherboard Am5Ddr5() => new() { Name = "AM5・DDR5", Socket = Socket.AM5, MemoryType = MemoryType.DDR5 };
-
-    private static Memory Ddr4_32Gb() => new() { Name = "DDR4 32GB", MemoryType = MemoryType.DDR4, CapacityGb = 32 };
-    private static Memory Ddr5_32Gb() => new() { Name = "DDR5 32GB", MemoryType = MemoryType.DDR5, CapacityGb = 32 };
-
-    private static PowerSupply Psu(int capacityW) => new() { Name = $"{capacityW}W", CapacityW = capacityW };
-    private static PcCase Case(int maxGpuLengthMm) => new() { Name = $"〜{maxGpuLengthMm}mm", MaxGpuLengthMm = maxGpuLengthMm };
-
-    /// <summary>5700X + AM4・DDR4 + DDR4 32GB + RTX 5070 + 750W + 〜340mm のケース(問題のない構成)。</summary>
-    private static PcBuild Am4Build() => new()
-    {
-        Cpu = Ryzen7_5700X(),
-        Motherboard = Am4Ddr4(),
-        Memory = Ddr4_32Gb(),
-        Gpu = Rtx5070(),
-        PowerSupply = Psu(750),
-        Case = Case(340),
-    };
+    // テストで使うパーツ(Ryzen7_5700X() など)は TestParts.cs にまとめている。
 
     // ---- ① ソケット ----
 
