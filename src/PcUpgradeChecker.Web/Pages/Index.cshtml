@@ -9,7 +9,7 @@
 
 @* method="get" にすると、選んだ値が /Result?CpuId=2&... のように URL に入る。
    ログイン不要で、戻るボタンが使え、URL で結果を共有できるようにするため(設計.md 4.2) *@
-<form method="get" asp-page="/Result">
+<form method="get" asp-page="/Result" class="form-narrow">
     <h2 class="h5 mt-4">今の構成</h2>
 
     <div class="mb-3">
@@ -71,5 +71,5 @@
         </div>
     </div>
 
-    <button type="submit" class="btn btn-primary">診断する</button>
+    <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">診断する</button>
 </form>

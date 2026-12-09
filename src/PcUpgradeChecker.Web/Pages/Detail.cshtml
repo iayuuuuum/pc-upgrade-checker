@@ -37,7 +37,7 @@
 {
     var estimate = plan.Performance;
     <h2 class="h5 mt-4">性能の伸び(目安)</h2>
-    <table class="table w-auto">
+    <div class="table-responsive"><table class="table w-auto">
         <thead>
             <tr><th></th><th class="text-end">CPU</th><th class="text-end">グラボ</th><th class="text-end">実効性能<br /><span class="small fw-normal">(小さいほう)</span></th></tr>
         </thead>
@@ -55,7 +55,7 @@
                 <td class="text-end"><strong>@PerformanceLabels.FormatPoints(estimate.AfterEffectivePoints)</strong></td>
             </tr>
         </tbody>
-    </table>
+    </table></div>
     <ul>
         <li>@($"性能の伸び:{DetailModel.ExplainGrowth(estimate)}")</li>
         <li>@($"コスパ:{DetailModel.ExplainCostPerformance(plan)}")</li>
@@ -68,15 +68,15 @@
 }
 
 <h2 class="h5 mt-4">買うパーツの内訳</h2>
-<table class="table w-auto">
+<div class="table-responsive"><table class="table w-auto">
     <thead>
-        <tr><th>種類</th><th>パーツ</th><th class="text-end">価格</th></tr>
+        <tr><th class="text-nowrap">種類</th><th>パーツ</th><th class="text-end">価格</th></tr>
     </thead>
     <tbody>
         @foreach (var item in plan.Items)
         {
             <tr>
-                <td>@PartTypeNames.ToJapanese(item.PartType)</td>
+                <td class="text-nowrap">@PartTypeNames.ToJapanese(item.PartType)</td>
                 <td>
                     @item.Part.Name
                     @if (!PriceLabels.IsProduct(item.PartType))
@@ -90,17 +90,17 @@
         @foreach (var partType in plan.MissingPartTypes)
         {
             <tr class="text-danger">
-                <td>@PartTypeNames.ToJapanese(partType)</td>
+                <td class="text-nowrap">@PartTypeNames.ToJapanese(partType)</td>
                 <td>対応する製品が未登録</td>
                 <td class="text-end">-</td>
             </tr>
         }
     </tbody>
-</table>
+</table></div>
 
 <h2 class="h5 mt-4">互換性チェックの結果</h2>
 <p class="small text-muted">決まった順番(①〜④)で1回ずつチェックし、合わないパーツは条件を満たす中で一番安いものに交換します。</p>
-<table class="table">
+<div class="table-responsive"><table class="table">
     <thead>
         <tr><th>チェック</th><th>結果</th><th>根拠</th></tr>
     </thead>
@@ -115,7 +115,7 @@
             </tr>
         }
     </tbody>
-</table>
+</table></div>
 <p class="small text-muted">電源は、最大消費電力に余裕の倍率をかけて大きめに見積もっています(目安)。</p>
 
 <h2 class="h5 mt-4">要確認</h2>

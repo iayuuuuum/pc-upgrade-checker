@@ -1,0 +1,44 @@
+@page
+@model AboutModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "このアプリについて";
+    var safetyFactor = Model.CompatibilitySettings.PowerSafetyFactor.ToString(CultureInfo.InvariantCulture);
+    var threshold = Model.PerformanceSettings.BottleneckThreshold.ToString("0.#", CultureInfo.InvariantCulture);
+}
+
+<h1>このアプリについて</h1>
+<p>
+    今のPC構成を選ぶと、パーツを1つ替えたときに連鎖で必要になる交換(例:CPU → マザボ → メモリ)まで含めた総額と、
+    性能の伸び・コスパの目安を出すアプリです。
+</p>
+
+<div class="alert alert-info">
+    結果はすべて<strong>目安</strong>です。実際の価格・性能・取り付けられるかは、購入前にメーカーや販売店の情報で確かめてください。
+</div>
+
+<h2 class="h5 mt-4">判定のしくみ</h2>
+<p>判定に AI は使っていません。登録したパーツのデータと、決まったルール・計算だけで判定しています。</p>
+<ul>
+    <li><strong>互換性</strong>:CPU とマザボのソケット、マザボとメモリの規格、ケースに入るグラボの長さ、電源の容量を確かめます。</li>
+    @* 「:」の直後で改行すると表示に空白が入るので、見出しと本文は1行に書く *@
+    <li><strong>電源容量</strong>:@($"(CPU の消費電力 + グラボの消費電力 + その他 {Model.CompatibilitySettings.OtherPowerW}W)× {safetyFactor} を必要な容量の目安にしています。")「足りないのに足りる」と出さないよう、余裕を大きめにとっています。</li>
+    <li><strong>連鎖で必要な交換</strong>:合わなくなるパーツがあれば、条件を満たす中で一番安いものを選んで総額に足します。</li>
+    <li><strong>性能の点数</strong>:@($"フルHDのゲームでの実測値をもとに、{Model.PerformanceSettings.BaselineCpuName}(CPU)と {Model.PerformanceSettings.BaselineGpuName}(グラボ)を 100 点とした目安です。")CPU とグラボの点数の小さいほうを「実効性能」とし、それが何 % 伸びるかを「性能の伸び」、1万円あたりの伸びを「コスパ」としています。</li>
+    <li><strong>ボトルネック</strong>:@($"CPU とグラボの点数の差が {threshold} 点以上あれば、低いほうをボトルネック(全体の足を引っ張っている部品)と判定します。")</li>
+    <li><strong>要確認</strong>:BIOS の更新、CPU クーラーの高さ、マザボの大きさなど、データだけでは判定できない点は「要確認」として表示します。</li>
+</ul>
+
+<h2 class="h5 mt-4">データの出典</h2>
+<ul>
+    <li>性能スコア:グラボは Tom's Hardware の GPU 階層表(1080p Ultra・ラスタライズ)、CPU は Tom's Hardware の CPU 階層表(1080p)を主にし、載っていない製品は TechSpot の値を換算しています。</li>
+    <li>価格:手入力の目安です。CPU・グラボは製品ごと、それ以外は規格ごとの相場で、「◯月時点の目安」として表示しています。</li>
+    <li>価格の記録がない製品(生産終了など)は、今の構成としては選べますが、候補には出しません。</li>
+    <li>登録しているパーツは <a asp-page="/Parts">パーツ一覧</a> で見られます。</li>
+</ul>
+
+<h2 class="h5 mt-4">個人情報と入力した構成</h2>
+<ul>
+    <li>ログインはなく、名前やメールアドレスなどの個人情報は集めていません。</li>
+    <li>入力した構成はサーバーに保存しません。構成は結果ページの URL に入るだけなので、URL を共有すると同じ結果を見られます。</li>
+</ul>

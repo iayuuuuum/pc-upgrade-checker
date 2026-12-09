@@ -15,9 +15,11 @@
     <li>「価格なし」の製品は、新品が見つからなかったもの(生産終了など)です。今の構成としては選べますが、候補には出しません。</li>
     <li>性能スコアは、ゲームのフルHDでの実測値をもとにした目安です。グラボは Tom's Hardware の GPU 階層表(1080p Ultra・ラスタライズ)、CPU は Tom's Hardware の CPU 階層表(1080p)を主にし、載っていない製品は TechSpot の値を換算しています。</li>
 </ul>
+@* d-md-none:画面が狭いとき(スマホ)だけ表示する *@
+<p class="small text-muted d-md-none">表は横にスクロールできます。</p>
 
 <h2 class="h5 mt-4">CPU</h2>
-<table class="table table-sm">
+<div class="table-responsive"><table class="table table-sm text-nowrap">
     <thead>
         <tr><th>製品</th><th>メーカー</th><th>ソケット</th><th class="text-end">最大消費電力</th><th class="text-end">性能スコア</th><th>価格</th></tr>
     </thead>
@@ -34,10 +36,10 @@
             </tr>
         }
     </tbody>
-</table>
+</table></div>
 
 <h2 class="h5 mt-4">グラボ</h2>
-<table class="table table-sm">
+<div class="table-responsive"><table class="table table-sm text-nowrap">
     <thead>
         <tr><th>製品</th><th>メーカー</th><th class="text-end">消費電力</th><th class="text-end">長さ</th><th class="text-end">性能スコア</th><th>価格</th></tr>
     </thead>
@@ -54,11 +56,11 @@
             </tr>
         }
     </tbody>
-</table>
+</table></div>
 <p class="small text-muted">グラボの長さは、その GPU の売れ筋モデルの中で長めの値です(短めにすると「入らないのに入る」と出てしまうため)。</p>
 
 <h2 class="h5 mt-4">マザボ</h2>
-<table class="table table-sm w-auto">
+<div class="table-responsive"><table class="table table-sm text-nowrap w-auto">
     <thead>
         <tr><th>規格</th><th>ソケット</th><th>メモリ規格</th><th>価格</th></tr>
     </thead>
@@ -73,10 +75,10 @@
             </tr>
         }
     </tbody>
-</table>
+</table></div>
 
 <h2 class="h5 mt-4">メモリ</h2>
-<table class="table table-sm w-auto">
+<div class="table-responsive"><table class="table table-sm text-nowrap w-auto">
     <thead>
         <tr><th>規格</th><th>メモリ規格</th><th class="text-end">容量</th><th>価格</th></tr>
     </thead>
@@ -91,10 +93,10 @@
             </tr>
         }
     </tbody>
-</table>
+</table></div>
 
 <h2 class="h5 mt-4">電源</h2>
-<table class="table table-sm w-auto">
+<div class="table-responsive"><table class="table table-sm text-nowrap w-auto">
     <thead>
         <tr><th>規格</th><th class="text-end">容量</th><th>価格</th></tr>
     </thead>
@@ -108,11 +110,11 @@
             </tr>
         }
     </tbody>
-</table>
+</table></div>
 <p class="small text-muted">電源の相場は 80PLUS Gold 以上の製品から取っています。</p>
 
 <h2 class="h5 mt-4">ケース</h2>
-<table class="table table-sm w-auto">
+<div class="table-responsive"><table class="table table-sm text-nowrap w-auto">
     <thead>
         <tr><th>規格</th><th class="text-end">入るグラボの最大長</th><th>価格</th></tr>
     </thead>
@@ -126,4 +128,4 @@
             </tr>
         }
     </tbody>
-</table>
+</table></div>

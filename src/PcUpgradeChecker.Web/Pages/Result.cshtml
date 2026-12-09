@@ -96,73 +96,94 @@
     性能の伸びは、CPU とグラボの点数の小さいほう(実効性能)が何 % 伸びるかの目安です。コスパは「1万円あたり何 % 伸びるか」です。候補の名前を押すと、内訳と判定の根拠を見られます。
 </p>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>候補</th>
-            <th>連鎖で必要な交換</th>
-            <th class="text-end">総額の目安</th>
-            <th class="text-end">性能の伸び<br /><span class="small fw-normal">(目安)</span></th>
-            <th class="text-end">コスパ<br /><span class="small fw-normal">(1万円あたり)</span></th>
-            <th>要確認</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var plan in Model.Plans)
-        {
-            // 1行目は候補、2行目以降は連鎖で必要になったパーツ
-            var candidate = plan.Items[0];
-            var chainItems = plan.Items.Skip(1).ToList();
+@* 候補1つにつき1枚のカード。PC でもスマホでも同じ形で、縦に並べる *@
+@{
+    var rankNumber = 0;
+    var sortByTotal = Model.CurrentSort == PlanSortOrder.TotalPrice;
+}
+@foreach (var plan in Model.Plans)
+{
+    rankNumber++;
 
-            <tr>
-                <td>
+    // Items の1つ目は候補、2つ目以降は連鎖で必要になったパーツ
+    var candidate = plan.Items[0];
+    var chainItems = plan.Items.Skip(1).ToList();
+
+    <div class="card mb-3 shadow-sm">
+        <div class="card-body">
+            @* 上段:順位・候補名・「詳細」ボタン *@
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                    <span class="rank">@rankNumber</span>
                     @if (Model.HasMixedPartTypes())
                     {
-                        <span class="badge bg-secondary">@PartTypeNames.ToJapanese(candidate.PartType)</span>
+                        <span class="badge text-bg-secondary">@PartTypeNames.ToJapanese(candidate.PartType)</span>
                     }
-                    <a href="@Model.GetDetailUrl(plan)"><strong>@candidate.Part.Name</strong></a><br />
-                    <span class="small">@($"約{candidate.PriceYen:N0}円")</span>
-                </td>
-                <td>
-                    @if (chainItems.Count == 0 && plan.MissingPartTypes.Count == 0)
-                    {
-                        <span>なし</span>
-                    }
-                    @foreach (var item in chainItems)
-                    {
-                        <div>@($"{PartTypeNames.ToJapanese(item.PartType)}:{item.Part.Name} 約{item.PriceYen:N0}円")</div>
-                    }
-                    @foreach (var partType in plan.MissingPartTypes)
-                    {
-                        <div class="text-danger">@($"{PartTypeNames.ToJapanese(partType)}:対応する製品が未登録")</div>
-                    }
-                    <div class="small text-muted">@($"必要な電源容量の目安:{plan.RequiredPowerSupplyW}W")</div>
-                </td>
-                <td class="text-end">
-                    <strong>@($"約{plan.TotalPriceYen:N0}円")</strong>
-                    @if (plan.MissingPartTypes.Count > 0)
-                    {
-                        <div class="small text-danger">未登録の分を含みません</div>
-                    }
-                </td>
-                <td class="text-end">
-                    @if (plan.Performance != null)
-                    {
-                        @PerformanceLabels.FormatGrowth(plan.Performance.GrowthPercent)
-                    }
-                </td>
-                <td class="text-end">
-                    @PerformanceLabels.FormatCostPerformance(plan.CostPerformance)
-                </td>
-                <td>
-                    <ul class="small mb-0 ps-3">
+                    <a href="@Model.GetDetailUrl(plan)" class="fw-bold fs-5 text-decoration-none">@candidate.Part.Name</a>
+                    <div class="small text-muted">@($"本体 約{candidate.PriceYen:N0}円")</div>
+                </div>
+                <a href="@Model.GetDetailUrl(plan)" class="btn btn-outline-primary btn-sm text-nowrap">詳細</a>
+            </div>
+
+            @* 中段:総額・伸び・コスパの3つの数字 *@
+            <div class="row g-2 text-center mb-3">
+                <div class="col-4">
+                    <div class="stat">
+                        <div class="stat-label">総額の目安</div>
+                        <div class="stat-value @(sortByTotal ? "is-sort-key" : "")">@($"約{plan.TotalPriceYen:N0}円")</div>
+                        @if (plan.MissingPartTypes.Count > 0)
+                        {
+                            <div class="small text-danger">未登録の分を含みません</div>
+                        }
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="stat">
+                        <div class="stat-label">性能の伸び(目安)</div>
+                        <div class="stat-value">
+                            @(plan.Performance != null ? PerformanceLabels.FormatGrowth(plan.Performance.GrowthPercent) : "-")
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="stat">
+                        <div class="stat-label">コスパ(1万円あたり)</div>
+                        <div class="stat-value @(sortByTotal ? "" : "is-sort-key")">@PerformanceLabels.FormatCostPerformance(plan.CostPerformance)</div>
+                    </div>
+                </div>
+            </div>
+
+            @* 下段:連鎖で必要な交換 *@
+            <div class="small fw-bold mb-1">連鎖で必要な交換</div>
+            <ul class="small mb-1 ps-3">
+                @if (chainItems.Count == 0 && plan.MissingPartTypes.Count == 0)
+                {
+                    <li>なし(この部品だけで交換できます)</li>
+                }
+                @foreach (var item in chainItems)
+                {
+                    <li>@($"{PartTypeNames.ToJapanese(item.PartType)}:{item.Part.Name} 約{item.PriceYen:N0}円")</li>
+                }
+                @foreach (var partType in plan.MissingPartTypes)
+                {
+                    <li class="text-danger">@($"{PartTypeNames.ToJapanese(partType)}:対応する製品が未登録")</li>
+                }
+            </ul>
+            <div class="small text-muted">@($"必要な電源容量の目安:{plan.RequiredPowerSupplyW}W")</div>
+
+            @* 要確認(黄色の枠) *@
+            @if (plan.Warnings.Count > 0)
+            {
+                <div class="alert alert-warning small py-2 px-3 mt-3 mb-0">
+                    <div class="fw-bold mb-1">要確認</div>
+                    <ul class="mb-0 ps-3">
                         @foreach (var warning in plan.Warnings)
                         {
                             <li>@warning</li>
                         }
                     </ul>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                </div>
+            }
+        </div>
+    </div>
+}
