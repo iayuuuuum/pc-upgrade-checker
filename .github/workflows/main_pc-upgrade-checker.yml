@@ -18,16 +18,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # global.json と同じ版の .NET SDK を入れる(手元と同じ版でビルドするため)
       - name: Set up .NET Core
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.x'
+          global-json-file: global.json
 
-      - name: Build with dotnet
-        run: dotnet build --configuration Release
+      # テストが1つでも失敗したら、ここで止まり、公開しない
+      - name: Test
+        run: dotnet test --configuration Release
 
+      # 公開するのは Web アプリのプロジェクトだけ。
+      # リポジトリ全体を publish すると、テストのプロジェクトも同じフォルダに入り、
+      # App Service がどれを起動すればよいか分からず、アプリが起動しなかった。
       - name: dotnet publish
-        run: dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
+        run: dotnet publish src/PcUpgradeChecker.Web -c Release -o ${{env.DOTNET_ROOT}}/myapp
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4

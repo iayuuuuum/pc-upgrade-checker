@@ -67,13 +67,16 @@ using (var scope = app.Services.CreateScope())
 // 設定の書き間違いに画面を開く前に気づける(シードデータを入れたあとに行う必要がある)。
 app.Services.GetRequiredService<PerformanceCalculator>();
 
-// Configure the HTTP request pipeline.
+// 公開した環境(Development 以外)では、エラーの中身を見せずに日本語のエラーページを出す。
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    // HSTS:ブラウザに「このサイトは今後 https だけで開く」と覚えさせる(初期値は30日)
     app.UseHsts();
 }
+
+// 存在しない URL(404)などのとき、空白のページではなくエラーページを出す
+app.UseStatusCodePagesWithReExecute("/Error", "?statusCode={0}");
 
 app.UseHttpsRedirection();
 
