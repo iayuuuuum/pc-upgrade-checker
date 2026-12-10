@@ -67,4 +67,8 @@ jobs:
           app-name: 'pc-upgrade-checker'
           slot-name: 'Production'
           package: .
+          # 前回の公開で残ったファイル(最初の公開で入ったテストのプロジェクトなど)を消してから置く
+          clean: true
+          # 起動するアプリを Azure の自動判断に任せず、はっきり指定する
+          startup-command: 'dotnet PcUpgradeChecker.Web.dll'
           
